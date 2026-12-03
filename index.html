@@ -2,1011 +2,1438 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>재활용품 사전 - Untitled - TextEdit</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>재활용품 사전 &amp; 쓰레기 재활용 퀴즈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-desktop: #d8e2dc;
+      --border: #1e1e24;
+      --title-grad: linear-gradient(90deg, #98a8e8 0%, #c6a8e8 50%, #e8a8c8 100%);
+      --pink-bar: #f5d6df;
+      --pink-thumb: #d99bb2;
+      --blue-title: #4868d8;
       --window-bg: #ffffff;
-      --titlebar-bg: linear-gradient(180deg, #ededed 0%, #d8d8d8 100%);
-      --toolbar-bg: #f6f6f6;
-      --border-color: #c2c2c2;
-      --text-main: #222222;
-      --text-sub: #666666;
-      --accent: #2b7a5b;
-      --accent-hover: #216148;
-      --danger: #e04848;
-      --danger-hover: #c53636;
-      --tag-ok-bg: #e3f5ec;
-      --tag-ok-text: #1b6b4b;
-      --tag-warn-bg: #fff4db;
-      --tag-warn-text: #946200;
-      --tag-no-bg: #fde8e8;
-      --tag-no-text: #a62626;
+      --panel-bg: #faf8fc;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      padding: 16px;
+      font-family: 'Malgun Gothic', '맑은 고딕', 'Noto Sans KR', sans-serif;
+      color: var(--border);
       min-height: 100vh;
-      background-color: var(--bg-desktop);
-      background-image: radial-gradient(#b7c7be 1px, transparent 1px);
-      background-size: 20px 20px;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
-      color: var(--text-main);
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-    }
-
-    /* macOS TextEdit 스타일 윈도우 */
-    .window {
-      width: 100%;
-      max-width: 860px;
-      min-height: 82vh;
-      background: var(--window-bg);
-      border: 1px solid #9e9e9e;
-      border-radius: 10px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .titlebar {
-      height: 36px;
-      background: var(--titlebar-bg);
-      border-bottom: 1px solid var(--border-color);
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 18% 22%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 42%),
+        radial-gradient(ellipse at 32% 16%, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 35%),
+        linear-gradient(180deg, #5da4ea 0%, #98c7f5 54%, #7db343 54.5%, #4d8523 100%);
       display: flex;
       align-items: center;
-      padding: 0 14px;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* 배경 레트로 창 장식 */
+    .bg-window {
+      position: fixed;
+      border: 2px solid var(--border);
+      background: #fff;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.18);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .bg-browser { bottom: -8px; left: 16px; width: 280px; height: 140px; }
+    .bg-browser-top {
+      height: 22px; background: #e8b598; border-bottom: 2px solid var(--border);
+      display: flex; justify-content: flex-end; align-items: center; padding: 0 8px;
+      font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 11px;
+    }
+    .bg-browser-addr {
+      height: 24px; background: #f5d6df; border-bottom: 2px solid var(--border);
+      display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 11px;
+    }
+    .bg-browser-input { flex: 1; height: 15px; background: #fff; border: 1.5px solid var(--border); }
+
+    .bg-paint { bottom: 8px; right: 12px; width: 110px; height: 240px; }
+    .bg-paint-top {
+      height: 18px; background: #98a8e8; border-bottom: 2px solid var(--border);
+      font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 9px; color: #fff; padding: 2px 5px;
+    }
+    .bg-paint-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 8px;
+      background: #f3f0f7; height: calc(100% - 18px);
+    }
+    .bg-paint-btn {
+      border: 1.5px solid var(--border); background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-family: 'IBM Plex Mono', Consolas, monospace;
+    }
+
+    /* 메인 윈도우 */
+    .main-window {
+      width: 100%; max-width: 960px; height: 86vh; min-height: 560px;
+      background: var(--window-bg); border: 2.5px solid var(--border);
+      box-shadow: 8px 8px 0 rgba(30, 30, 36, 0.25);
+      display: flex; flex-direction: column; position: relative; z-index: 10;
+    }
+
+    .title-bar {
+      height: 36px; background: var(--title-grad); border-bottom: 2.5px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px; user-select: none;
+    }
+    .title-text {
+      font-family: 'IBM Plex Mono', Consolas, monospace; font-weight: 700; font-size: 15px;
+      color: #ffffff; text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+    }
+    .win-controls { display: flex; gap: 5px; }
+    .win-btn {
+      width: 22px; height: 22px; background: #f4eef8; border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .win-btn:hover { background: #e5d8f0; }
+
+    /* 메뉴 바 및 File 드롭다운 */
+    .menu-bar {
+      height: 34px; background: var(--pink-bar); border-bottom: 2.5px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 13px; font-weight: 700;
       position: relative;
       user-select: none;
     }
-
-    .traffic-lights {
-      display: flex;
-      gap: 8px;
-      z-index: 2;
+    .menu-left { display: flex; gap: 6px; align-items: center; }
+    .menu-item-wrap { position: relative; }
+    .menu-item {
+      padding: 4px 10px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+    }
+    .menu-item span { text-decoration: underline; }
+    .menu-item:hover, .menu-item.open {
+      background: #fff;
+      border-color: var(--border);
+      color: var(--blue-title);
     }
 
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.15);
-    }
-    .dot.red { background: #ff5f56; }
-    .dot.yellow { background: #ffbd2e; }
-    .dot.green { background: #27c93f; }
-
-    .window-title {
+    /* File 드롭다운 메뉴 */
+    .dropdown-menu {
       position: absolute;
+      top: calc(100% + 2px);
       left: 0;
-      right: 0;
-      text-align: center;
+      min-width: 230px;
+      background: #fff;
+      border: 2.5px solid var(--border);
+      box-shadow: 5px 5px 0 rgba(30, 30, 36, 0.25);
+      display: none;
+      flex-direction: column;
+      z-index: 50;
+      font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    }
+    .dropdown-menu.show { display: flex; }
+    .dropdown-item {
+      padding: 10px 14px;
       font-size: 13px;
-      font-weight: 600;
-      color: #4a4a4a;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #ece7f2;
+    }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover {
+      background: #e6ecff;
+      color: var(--blue-title);
+    }
+    .dropdown-shortcut {
+      font-family: 'IBM Plex Mono', Consolas, monospace;
+      font-size: 11px;
+      color: #777;
+      font-weight: 500;
+    }
+
+    .json-status {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+      font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif; color: #333;
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
+      border: 1px solid var(--border);
+    }
+    .status-dot.warn { background: #f59e0b; }
+
+    .window-body-wrap { flex: 1; display: flex; overflow: hidden; }
+    .window-content { flex: 1; overflow-y: auto; position: relative; background: #fff; }
+
+    .retro-vscroll {
+      width: 22px; border-left: 2.5px solid var(--border); background: #f8f5fa;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .scroll-arrow {
+      height: 22px; background: #efe8f4; border-bottom: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 10px; user-select: none;
+    }
+    .scroll-arrow.bottom { border-bottom: none; border-top: 2px solid var(--border); }
+    .scroll-track { flex: 1; padding: 2px; }
+    .scroll-thumb { width: 100%; height: 45%; background: var(--pink-thumb); border: 1.5px solid var(--border); }
+
+    .retro-hscroll {
+      height: 22px; border-top: 2.5px solid var(--border); background: #f8f5fa;
+      display: flex; align-items: center;
+    }
+    .hscroll-arrow {
+      width: 22px; height: 100%; background: #efe8f4; border-right: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 10px; user-select: none;
+    }
+    .hscroll-arrow.right { border-right: none; border-left: 2px solid var(--border); }
+    .hscroll-track { flex: 1; height: 100%; padding: 2px; }
+    .hscroll-thumb { width: 32%; height: 100%; background: #c7a6e0; border: 1.5px solid var(--border); }
+    .hscroll-corner {
+      width: 22px; height: 100%; border-left: 2px solid var(--border); background: #efe8f4;
+      display: flex; align-items: center; justify-content: center; font-size: 10px;
+    }
+
+    /* 1. 시작 화면 */
+    .start-screen {
+      height: 100%; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center; padding: 24px; user-select: none;
+    }
+    .start-title {
+      font-size: clamp(2.4rem, 6vw, 4.4rem); font-weight: 900;
+      color: var(--blue-title); letter-spacing: -1.5px; margin-bottom: 26px;
+      cursor: pointer;
+    }
+    .start-btn-wrap {
+      position: relative; display: inline-flex; align-items: center;
+      padding: 10px 24px; border: 2px dashed transparent; transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .start-btn-wrap:hover { border-color: var(--blue-title); background: #f2f5ff; }
+    .start-subtitle {
+      font-family: 'IBM Plex Mono', Consolas, monospace; font-size: clamp(1.3rem, 3vw, 2.1rem);
+      font-weight: 700; color: var(--blue-title);
+    }
+    .pixel-cursor { width: 28px; height: 28px; margin-left: 8px; transform: translateY(10px); }
+
+    .quiz-entry-btn {
+      margin-top: 22px;
+      padding: 10px 20px;
+      border: 2px solid var(--border);
+      background: #fef08a;
+      color: var(--border);
+      font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.08s, background 0.12s;
+    }
+    .quiz-entry-btn:hover { background: #fde047; }
+    .quiz-entry-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+    /* 2. 사전 본 화면 */
+    .dict-screen { display: none; flex-direction: column; height: 100%; }
+    .dict-screen.active { display: flex; }
+
+    .toolbar {
+      padding: 12px 16px; background: var(--panel-bg); border-bottom: 2px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .search-input {
+      flex: 1; min-width: 180px; height: 38px; border: 2px solid var(--border);
+      padding: 0 12px; font-size: 14px; font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      background: #fff; outline: none;
+    }
+    .search-input:focus { background: #f6f8ff; box-shadow: inset 2px 2px 0 rgba(72, 104, 216, 0.2); }
+
+    .retro-btn {
+      height: 38px; padding: 0 12px; border: 2px solid var(--border); background: #fff;
+      font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif; font-weight: 700; font-size: 13px;
+      cursor: pointer; box-shadow: 2px 2px 0 var(--border); transition: transform 0.08s;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .retro-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+    .retro-btn.primary { background: var(--blue-title); color: #fff; }
+    .retro-btn.pink { background: var(--pink-bar); }
+    .retro-btn.green { background: #dcfce7; }
+
+    .category-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cat-tab {
+      padding: 5px 11px; border: 1.5px solid var(--border); background: #fff;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .cat-tab.active { background: var(--border); color: #fff; }
+
+    .dict-workspace { flex: 1; display: grid; grid-template-columns: 300px 1fr; overflow: hidden; }
+    .item-list-pane { border-right: 2px solid var(--border); overflow-y: auto; background: #fcfbfe; }
+    .list-header {
+      padding: 8px 14px; font-size: 12px; font-weight: 700; background: #efeaf5;
+      border-bottom: 1.5px solid var(--border); display: flex; justify-content: space-between;
+    }
+
+    .dict-item { padding: 12px 14px; border-bottom: 1.5px solid #e4dfec; cursor: pointer; transition: background 0.1s; }
+    .dict-item:hover { background: #f3effa; }
+    .dict-item.selected { background: #e6ecff; border-left: 5px solid var(--blue-title); }
+    .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; }
+    .item-name { font-weight: 700; font-size: 15px; }
+
+    .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border: 1.5px solid var(--border); white-space: nowrap; }
+    .badge.ok { background: #d4f7dc; color: #135e26; }
+    .badge.no { background: #ffd9de; color: #8f1726; }
+    .badge.special { background: #fff3c4; color: #7a5800; }
+    .item-cat { font-size: 12px; color: #666; }
+
+    .detail-pane { padding: 22px; overflow-y: auto; background: #fff; }
+    .detail-header {
+      border-bottom: 2px solid var(--border); padding-bottom: 14px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .detail-title { font-size: 24px; font-weight: 900; color: var(--blue-title); margin-top: 6px; }
+    .summary-box {
+      background: #f2f5ff; border: 2px solid var(--border); padding: 12px 14px;
+      font-weight: 700; font-size: 15px; margin-bottom: 18px; line-height: 1.5;
+    }
+    .section-label {
+      font-size: 13px; font-weight: 900; margin-bottom: 8px; display: inline-block;
+      background: var(--pink-bar); border: 1.5px solid var(--border); padding: 2px 8px;
+    }
+    .steps-list { list-style: none; margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .steps-list li { padding: 9px 12px; border: 1.5px solid var(--border); background: #fafafa; font-size: 14px; line-height: 1.5; }
+    .warning-box {
+      background: #fff6f7; border: 2px solid #d6455d; padding: 12px 14px;
+      font-size: 13.5px; color: #7d1527; line-height: 1.5; margin-bottom: 16px;
+    }
+    .keyword-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .kw-tag { font-size: 12px; background: #f0edf5; border: 1px solid #bbb; padding: 2px 8px; }
+
+    /* ==========================================================
+       3. 쓰레기 재활용 퀴즈 화면
+       ========================================================== */
+    .quiz-screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .quiz-screen.active { display: block; }
+
+    /* 퀴즈 1페이지: 검정 배경 타이틀 화면 */
+    .quiz-intro-view {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      color: #ffffff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .quiz-intro-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .quiz-intro-title {
+      position: relative;
+      z-index: 2;
+      padding: 6% 0 0 9%;
+      font-size: clamp(2.2rem, 5.4vw, 4.3rem);
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -1px;
+    }
+    .quiz-intro-start {
+      position: absolute;
+      right: 4.5%;
+      bottom: 6.5%;
+      z-index: 5;
+      font-family: 'IBM Plex Mono', Consolas, monospace;
+      font-size: clamp(1.3rem, 3vw, 2.35rem);
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 8px;
+      text-decoration-thickness: 3px;
+      cursor: pointer;
+      padding: 8px 14px;
+      transition: transform 0.12s, color 0.12s;
+    }
+    .quiz-intro-start:hover {
+      color: #fde047;
+      transform: scale(1.04);
+    }
+    .quiz-intro-back {
+      position: absolute;
+      left: 3%;
+      bottom: 6%;
+      z-index: 5;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.5);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quiz-intro-back:hover { background: rgba(255,255,255,0.28); }
+
+    /* 퀴즈 2페이지: 흰색 배경 플레이 화면 (단어 + 캐릭터 + 말풍선 자판 입력) */
+    .quiz-play-view {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      color: #000000;
+      position: relative;
+      display: none;
+      overflow: hidden;
+    }
+    .quiz-play-view.active { display: block; }
+    .quiz-play-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
     }
 
-    .toolbar {
-      background: var(--toolbar-bg);
-      border-bottom: 1px solid #e0e0e0;
-      padding: 8px 14px;
+    /* 상단 좌측: 단어 : [품목명] */
+    .quiz-word-header {
+      position: absolute;
+      top: 4%;
+      left: 2.5%;
+      z-index: 5;
+      font-size: clamp(1.5rem, 3.6vw, 2.85rem);
+      font-weight: 900;
+      color: #000000;
+      letter-spacing: -1px;
+      max-width: 72%;
+      word-break: keep-all;
+    }
+
+    /* 상태 HUD */
+    .quiz-hud {
+      position: absolute;
+      top: 15%;
+      left: 2.8%;
+      z-index: 5;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
-      font-size: 12px;
-      color: #555;
-    }
-
-    .toolbar-left {
-      display: flex;
       align-items: center;
-      gap: 6px;
       flex-wrap: wrap;
     }
-
-    .fake-select {
-      background: #fff;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      padding: 3px 8px;
-      font-size: 12px;
-      color: #333;
-    }
-
-    .nav-btns {
-      display: flex;
-      gap: 6px;
-    }
-
-    .btn {
-      border: 1px solid #ccc;
-      background: #fff;
-      color: #333;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .btn:active {
-      transform: scale(0.97);
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    /* 시작 화면 */
-    .screen {
-      display: none;
-      flex: 1;
-      padding: 24px;
-      flex-direction: column;
-    }
-    .screen.active {
-      display: flex;
-    }
-
-    .start-screen {
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 40px 20px;
-    }
-
-    .start-icon {
-      font-size: 64px;
-      margin-bottom: 12px;
-    }
-
-    .start-title {
-      font-size: 32px;
+    .quiz-hud-badge {
+      background: #f3f0f7;
+      border: 2px solid #000;
+      padding: 4px 10px;
+      font-size: 12.5px;
       font-weight: 800;
-      margin: 0 0 10px;
-      letter-spacing: -0.5px;
     }
+    .quiz-hud-badge.timer { background: #fef08a; }
+    .quiz-hud-badge.timer.urgent { background: #fecdd3; color: #be123c; }
 
-    .start-desc {
-      font-size: 15px;
-      color: var(--text-sub);
-      margin: 0 0 28px;
-      line-height: 1.5;
-    }
-
-    .start-actions {
+    /* 검정 말풍선 내부: 자판으로 직접 타이핑하는 입력창 */
+    .speech-bubble-overlay {
+      position: absolute;
+      left: 62.2%;
+      top: 18.2%;
+      width: 27.8%;
+      height: 33.5%;
+      z-index: 10;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      justify-content: center;
+      padding: 14px 16px;
+      color: #ffffff;
+    }
+    .speech-label {
+      font-size: clamp(0.85rem, 1.3vw, 1.08rem);
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .speech-keyboard-input {
       width: 100%;
-      max-width: 280px;
-    }
-
-    .btn-start {
-      padding: 14px 20px;
-      font-size: 16px;
-      border-radius: 10px;
-    }
-
-    /* 사전 화면 */
-    .search-bar-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .search-input {
-      flex: 1;
-      min-width: 200px;
-      padding: 10px 14px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      font-size: 15px;
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      border-bottom: 2.5px solid #ffffff;
+      color: #ffffff;
+      font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      font-size: clamp(0.95rem, 1.45vw, 1.2rem);
+      font-weight: 800;
+      padding: 6px 8px;
       outline: none;
     }
-    .search-input:focus {
-      border-color: var(--accent);
+    .speech-keyboard-input::placeholder {
+      color: rgba(255, 255, 255, 0.55);
+      font-weight: 500;
+      font-size: 0.85em;
+    }
+    .speech-keyboard-input:focus {
+      background: rgba(255, 255, 255, 0.22);
+      border-bottom-color: #fde047;
+    }
+    .speech-hint {
+      margin-top: 8px;
+      font-size: clamp(0.68rem, 0.95vw, 0.78rem);
+      color: #d4d4d8;
+      line-height: 1.35;
     }
 
-    .category-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 14px;
-    }
-
-    .cat-pill {
-      padding: 6px 12px;
-      border-radius: 20px;
-      border: 1px solid #d5d5d5;
-      background: #f8f8f8;
-      font-size: 13px;
-      font-weight: 600;
-      color: #555;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .cat-pill.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .list-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 13px;
-      color: var(--text-sub);
-    }
-
-    .reset-link {
-      background: none;
-      border: none;
-      color: #777;
-      text-decoration: underline;
-      font-size: 12px;
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    .item-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
-    }
-
-    .item-card {
-      border: 1px solid #e0e0e0;
-      border-radius: 10px;
-      padding: 14px;
-      background: #fff;
-      display: flex;
+    /* 정답/오답 피드백 박스 */
+    .quiz-feedback-panel {
+      position: absolute;
+      left: 2.8%;
+      bottom: 12%;
+      width: 36%;
+      min-width: 240px;
+      z-index: 10;
+      background: #ffffff;
+      border: 2.5px solid #000000;
+      box-shadow: 5px 5px 0 #000000;
+      padding: 12px 14px;
+      display: none;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      transition: box-shadow 0.15s, border-color 0.15s;
+      gap: 6px;
     }
-    .item-card:hover {
-      border-color: var(--accent);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-    }
+    .quiz-feedback-panel.show { display: flex; }
+    .quiz-feedback-panel.correct { background: #dcfce7; }
+    .quiz-feedback-panel.wrong { background: #ffe4e6; }
+    .fb-title { font-size: 15px; font-weight: 900; }
+    .fb-desc { font-size: 12.5px; line-height: 1.45; color: #1e1e24; }
 
-    .card-top {
+    .quiz-bottom-controls {
+      position: absolute;
+      left: 2.8%;
+      bottom: 3%;
+      z-index: 10;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
       gap: 8px;
     }
 
-    .item-name {
-      font-size: 17px;
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .item-cat {
-      font-size: 12px;
-      color: var(--text-sub);
-      margin-top: 2px;
-    }
-
-    .badge {
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .badge.ok { background: var(--tag-ok-bg); color: var(--tag-ok-text); }
-    .badge.warn { background: var(--tag-warn-bg); color: var(--tag-warn-text); }
-    .badge.no { background: var(--tag-no-bg); color: var(--tag-no-text); }
-
-    .item-summary {
-      font-size: 13px;
-      color: #444;
-      line-height: 1.45;
-      margin: 0;
-    }
-
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
+    .quiz-result-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 30;
+      display: none;
       align-items: center;
-      padding-top: 8px;
-      border-top: 1px solid #f0f0f0;
+      justify-content: center;
+      padding: 20px;
     }
-
-    .detail-hint {
-      font-size: 12px;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .btn-delete {
-      background: #fff5f5;
-      color: var(--danger);
-      border: 1px solid #f5c2c2;
-      border-radius: 6px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-    .btn-delete:hover {
-      background: var(--danger);
-      color: #fff;
-      border-color: var(--danger);
-    }
-
-    .empty-state {
+    .quiz-result-modal.show { display: flex; }
+    .quiz-result-card {
+      background: #ffffff;
+      border: 3px solid #000000;
+      box-shadow: 8px 8px 0 #000000;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
       text-align: center;
-      padding: 40px 16px;
-      color: var(--text-sub);
-      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     /* 모달 공통 */
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 100;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(20, 20, 28, 0.45);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
     }
-    .modal-backdrop.open {
-      display: flex;
+    .modal-backdrop.open { display: flex; }
+    .modal-window { width: 100%; max-width: 540px; background: #fff; border: 2.5px solid var(--border); box-shadow: 8px 8px 0 var(--border); }
+    .modal-window.wide { max-width: 680px; }
+    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 82vh; overflow-y: auto; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 13px; font-weight: 700; }
+    .form-group input, .form-group select, .form-group textarea {
+      border: 2px solid var(--border); padding: 8px 10px; font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      font-size: 13.5px; outline: none;
     }
-
-    .modal-box {
-      background: #fff;
-      width: 100%;
-      max-width: 500px;
-      max-height: 88vh;
-      overflow-y: auto;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #eee;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 20px;
-      font-weight: 800;
-      margin: 0;
-    }
-
-    .close-btn {
-      background: #f2f2f2;
-      border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .detail-section {
-      margin-bottom: 14px;
-    }
-    .detail-section h4 {
-      margin: 0 0 6px;
-      font-size: 14px;
-      color: #333;
-    }
-    .detail-steps {
-      margin: 0;
-      padding-left: 20px;
-      line-height: 1.6;
-      font-size: 14px;
-    }
-    .warning-box {
-      background: #fff8e6;
-      border-left: 4px solid #f5a623;
-      padding: 10px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      color: #6b4700;
-      line-height: 1.45;
-    }
-    .keyword-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .keyword-chip {
-      background: #f0f2f1;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      color: #555;
-    }
-
-    /* 폼 스타일 */
-    .form-group {
-      margin-bottom: 12px;
-    }
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #ccc;
-      border-radius: 7px;
-      font-size: 14px;
-      font-family: inherit;
-    }
-    .form-group textarea {
-      min-height: 76px;
+    .json-editor-area {
+      font-family: 'IBM Plex Mono', Consolas, monospace !important;
+      font-size: 12.5px !important;
+      line-height: 1.5;
+      background: #1e1e24;
+      color: #f8f8f2;
+      min-height: 320px;
       resize: vertical;
     }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
 
-    /* 퀴즈 화면 */
-    .quiz-card {
-      max-width: 560px;
-      width: 100%;
-      margin: 10px auto;
-      border: 1px solid #e0e0e0;
-      border-radius: 12px;
-      padding: 22px;
-      background: #fafafa;
-    }
-    .quiz-progress {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-    .quiz-question {
-      font-size: 19px;
-      font-weight: 800;
-      margin: 0 0 18px;
-      line-height: 1.4;
-    }
-    .quiz-options {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .quiz-opt-btn {
-      text-align: left;
-      padding: 12px 14px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      background: #fff;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .quiz-opt-btn.correct {
-      background: var(--tag-ok-bg);
-      border-color: var(--accent);
-      color: var(--tag-ok-text);
-    }
-    .quiz-opt-btn.wrong {
-      background: var(--tag-no-bg);
-      border-color: var(--danger);
-      color: var(--tag-no-text);
-    }
-    .quiz-feedback {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px solid #ddd;
-      font-size: 14px;
-      line-height: 1.5;
+    /* 드래그 앤 드롭 오버레이 */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(72, 104, 216, 0.85);
+      color: #fff;
+      z-index: 999;
       display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 900;
+      border: 6px dashed #fff;
+      pointer-events: none;
+    }
+    .drop-overlay.active { display: flex; }
+
+    @media (max-width: 720px) {
+      .dict-workspace { grid-template-columns: 1fr; grid-template-rows: 220px 1fr; }
+      .item-list-pane { border-right: none; border-bottom: 2px solid var(--border); }
+      .bg-window { display: none; }
+      .speech-bubble-overlay { left: 50%; top: 15%; width: 46%; height: 38%; padding: 10px; }
+      .quiz-feedback-panel { width: 52%; }
     }
   </style>
 </head>
 <body>
-  <div class="window">
-    <!-- 상단 타이틀바 -->
-    <div class="titlebar">
-      <div class="traffic-lights">
-        <span class="dot red"></span>
-        <span class="dot yellow"></span>
-        <span class="dot green"></span>
-      </div>
-      <div class="window-title">Untitled - TextEdit</div>
-    </div>
 
-    <!-- 툴바 -->
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <span class="fake-select">Apple SD Gothic Neo</span>
-        <span class="fake-select">Regular</span>
-        <span class="fake-select">14 pt</span>
-      </div>
-      <div class="nav-btns">
-        <button type="button" class="btn" onclick="showScreen('startScreen')">홈</button>
-        <button type="button" class="btn" onclick="showScreen('dictScreen')">📖 사전 목록</button>
-        <button type="button" class="btn" onclick="startQuiz()">🎮 퀴즈</button>
-      </div>
-    </div>
+  <div class="drop-overlay" id="dropOverlay">
+    <div>📂 여기에 JSON 파일을 놓으면 사전과 퀴즈에 즉시 적용됩니다!</div>
+    <div style="font-size:14px; font-weight:500;">(.json 파일 지원)</div>
+  </div>
 
-    <!-- 1. 시작 화면 -->
-    <div id="startScreen" class="screen start-screen active">
-      <div class="start-icon">♻️</div>
-      <h1 class="start-title">재활용품 사전</h1>
-      <p class="start-desc">
-        헷갈리는 쓰레기 분리배출 방법을 쉽게 찾고,<br />
-        나만의 재활용 품목을 직접 추가하거나 삭제할 수 있습니다.
-      </p>
-      <div class="start-actions">
-        <button type="button" class="btn btn-primary btn-start" onclick="showScreen('dictScreen')">
-          start to click (사전 열기)
-        </button>
-        <button type="button" class="btn btn-start" onclick="startQuiz()">
-          🎮 쓰레기 재활용 퀴즈
-        </button>
-      </div>
-    </div>
-
-    <!-- 2. 사전 목록 화면 -->
-    <div id="dictScreen" class="screen">
-      <div class="search-bar-row">
-        <input
-          type="text"
-          id="searchInput"
-          class="search-input"
-          placeholder="품목명이나 키워드 검색 (예: 페트병, 배달용기, 영수증...)"
-          oninput="renderList()"
-        />
-        <button type="button" class="btn btn-primary" onclick="openAddModal()">+ 새 품목 추가</button>
-      </div>
-
-      <div class="category-tabs" id="categoryTabs">
-        <button type="button" class="cat-pill active" data-cat="전체" onclick="selectCategory('전체', this)">전체</button>
-        <button type="button" class="cat-pill" data-cat="플라스틱" onclick="selectCategory('플라스틱', this)">플라스틱</button>
-        <button type="button" class="cat-pill" data-cat="비닐류" onclick="selectCategory('비닐류', this)">비닐류</button>
-        <button type="button" class="cat-pill" data-cat="종이류" onclick="selectCategory('종이류', this)">종이류</button>
-        <button type="button" class="cat-pill" data-cat="캔/고철" onclick="selectCategory('캔/고철', this)">캔/고철</button>
-        <button type="button" class="cat-pill" data-cat="유리병" onclick="selectCategory('유리병', this)">유리병</button>
-        <button type="button" class="cat-pill" data-cat="일반쓰레기" onclick="selectCategory('일반쓰레기', this)">일반쓰레기</button>
-        <button type="button" class="cat-pill" data-cat="특수/기타" onclick="selectCategory('특수/기타', this)">특수/기타</button>
-      </div>
-
-      <div class="list-header">
-        <span id="itemCountText">총 0개 품목</span>
-        <button type="button" class="reset-link" onclick="resetDefaultItems()">기본 목록으로 초기화</button>
-      </div>
-
-      <div id="itemGrid" class="item-grid"></div>
-    </div>
-
-    <!-- 3. 퀴즈 화면 -->
-    <div id="quizScreen" class="screen">
-      <div class="quiz-card" id="quizContainer"></div>
+  <!-- 배경 레트로 창 장식 -->
+  <div class="bg-window bg-browser">
+    <div class="bg-browser-top">×</div>
+    <div class="bg-browser-addr">
+      <span>&lt; &gt; 🌐</span>
+      <div class="bg-browser-input"></div>
+      <span>☆</span>
     </div>
   </div>
 
-  <!-- 상세 보기 모달 -->
-  <div id="detailModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'detailModal')">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div>
-          <h2 class="modal-title" id="detailTitle">품목명</h2>
-          <span id="detailMeta" style="font-size: 13px; color: #666;"></span>
-        </div>
-        <button type="button" class="close-btn" onclick="closeModal('detailModal')">✕</button>
-      </div>
-      <div class="detail-section">
-        <h4>배출 방법</h4>
-        <ol class="detail-steps" id="detailSteps"></ol>
-      </div>
-      <div class="detail-section" id="detailWarningSection">
-        <h4>주의사항</h4>
-        <div class="warning-box" id="detailWarning"></div>
-      </div>
-      <div class="detail-section">
-        <h4>관련 키워드</h4>
-        <div class="keyword-list" id="detailKeywords"></div>
-      </div>
-      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
-        <button type="button" id="detailDeleteBtn" class="btn-delete">이 항목 삭제</button>
-        <button type="button" class="btn" onclick="closeModal('detailModal')">닫기</button>
-      </div>
+  <div class="bg-window bg-paint">
+    <div class="bg-paint-top">untitled - Paint</div>
+    <div class="bg-paint-grid">
+      <div class="bg-paint-btn">✂</div><div class="bg-paint-btn">□</div>
+      <div class="bg-paint-btn">+</div><div class="bg-paint-btn">T</div>
+      <div class="bg-paint-btn">☆</div><div class="bg-paint-btn">✎</div>
+      <div class="bg-paint-btn">╱</div><div class="bg-paint-btn">○</div>
     </div>
   </div>
 
-  <!-- 새 품목 추가 모달 -->
-  <div id="addModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'addModal')">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2 class="modal-title">새 재활용 품목 추가</h2>
-        <button type="button" class="close-btn" onclick="closeModal('addModal')">✕</button>
+  <!-- 메인 TextEdit 윈도우 -->
+  <div class="main-window">
+    <div class="title-bar">
+      <div class="title-text" id="windowTitle">Untitled - TextEdit</div>
+      <div class="win-controls">
+        <div class="win-btn" title="처음 화면으로" onclick="goStart()">_</div>
+        <div class="win-btn" title="전체 목록 보기" onclick="openDict()">□</div>
+        <div class="win-btn" title="처음 화면으로" onclick="goStart()">×</div>
       </div>
-      <form id="addForm" onsubmit="handleAddItem(event)">
+    </div>
+
+    <div class="menu-bar">
+      <div class="menu-left">
+        <div class="menu-item-wrap" id="fileMenuWrap">
+          <div class="menu-item" id="fileMenuBtn" onclick="toggleFileMenu(event)"><span>F</span>ile (파일) ▾</div>
+          <div class="dropdown-menu" id="fileDropdown">
+            <div class="dropdown-item" onclick="triggerJsonOpen()">
+              <span>📂 내 JSON 파일 열기 (적용)</span>
+              <span class="dropdown-shortcut">Ctrl+O</span>
+            </div>
+            <div class="dropdown-item" onclick="exportJsonFile()">
+              <span>💾 현재 목록 JSON으로 빼내기</span>
+              <span class="dropdown-shortcut">Ctrl+S</span>
+            </div>
+            <div class="dropdown-item" onclick="openRawJsonModal()">
+              <span>{ } JSON 코드 직접 보기/수정</span>
+            </div>
+            <div class="dropdown-item" onclick="openQuiz()">
+              <span>🎮 쓰레기 재활용 퀴즈</span>
+            </div>
+            <div class="dropdown-item" onclick="goStart()">
+              <span>🏠 시작 화면으로</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item" onclick="openAddModal()"><span>E</span>dit (+목록추가)</div>
+      </div>
+      <div class="json-status">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">기본 사전 (8개)</span>
+      </div>
+    </div>
+
+    <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" onchange="handleJsonFileUpload(event)" />
+
+    <div class="window-body-wrap">
+      <div class="window-content">
+        
+        <!-- 1. 시작 화면 -->
+        <div class="start-screen" id="startScreen">
+          <div class="start-title" onclick="openDict()">재활용품 사전</div>
+          <div class="start-btn-wrap" onclick="openDict()">
+            <span class="start-subtitle">start to click</span>
+            <svg class="pixel-cursor" viewBox="0 0 24 24" fill="none">
+              <path d="M4 2L20 12L12.5 14.2L16.2 21.5L13.5 22.8L9.8 15.5L4 19.5V2Z" fill="#EFEFEF" stroke="#1E1E24" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <button type="button" class="quiz-entry-btn" onclick="openQuiz()">
+            🎮 쓰레기 재활용 퀴즈
+          </button>
+        </div>
+
+        <!-- 2. 사전 본 화면 -->
+        <div class="dict-screen" id="dictScreen">
+          <div class="toolbar">
+            <div class="search-row">
+              <input
+                type="text"
+                id="searchInput"
+                class="search-input"
+                placeholder="품목명 또는 키워드 검색 (예: 치킨뼈, 아이스팩, 영수증, 택배박스...)"
+                oninput="renderList()"
+              />
+              <button class="retro-btn primary" onclick="openAddModal()">+ 목록 추가</button>
+              <button class="retro-btn green" onclick="triggerJsonOpen()">📂 JSON 파일 적용</button>
+              <button class="retro-btn pink" onclick="exportJsonFile()">💾 JSON 빼내기</button>
+            </div>
+            <div class="category-tabs" id="categoryTabs"></div>
+          </div>
+
+          <div class="dict-workspace">
+            <div class="item-list-pane">
+              <div class="list-header">
+                <span>품목 목록</span>
+                <span id="filteredCount">0건</span>
+              </div>
+              <div id="itemList"></div>
+            </div>
+            <div class="detail-pane" id="detailPane"></div>
+          </div>
+        </div>
+
+        <!-- 3. 쓰레기 재활용 퀴즈 화면 -->
+        <div class="quiz-screen" id="quizScreen">
+          
+          <!-- 3-1. 퀴즈 시작 화면 -->
+          <div class="quiz-intro-view" id="quizIntroView">
+            <svg class="quiz-intro-svg" viewBox="0 0 1440 810" preserveAspectRatio="none">
+              <!-- 하단 흰색 도로 점선 -->
+              <rect x="10" y="592.4" width="123.8" height="26.4" fill="#ffffff" />
+              <rect x="154.1" y="592.4" width="123.8" height="26.4" fill="#ffffff" />
+              <rect x="298.1" y="592.4" width="123.8" height="26.4" fill="#ffffff" />
+              <rect x="442.1" y="592.4" width="123.8" height="26.4" fill="#ffffff" />
+              <rect x="586.1" y="592.4" width="123.8" height="26.4" fill="#ffffff" />
+              <rect x="730.1" y="592.4" width="123.8" height="26.4" fill="#ffffff" />
+              <rect x="874.1" y="592.4" width="123.8" height="26.4" fill="#ffffff" />
+              <rect x="1018.1" y="592.4" width="123.8" height="26.4" fill="#ffffff" />
+              <rect x="1162.2" y="592.4" width="123.8" height="26.4" fill="#ffffff" />
+              <rect x="1306.2" y="592.4" width="123.8" height="26.4" fill="#ffffff" />
+              <!-- 우측 집 실루엣 -->
+              <path d="M 1271.6,453.7 L 1166.9,361.0 L 1062.2,453.7 L 1062.2,586.2 L 1068.4,592.4 L 1133.9,592.4 L 1133.9,534.3 L 1140.0,528.1 L 1193.8,528.1 L 1200.0,534.3 L 1200.0,592.4 L 1265.4,592.4 L 1271.6,586.2 Z" fill="#ffffff" />
+              <path d="M 1166.3,310.3 L 1017.8,441.8 L 1033.5,459.4 L 1166.9,341.2 L 1300.4,459.4 L 1316.0,441.8 L 1167.5,310.3 L 1166.9,311.0 Z" fill="#ffffff" />
+              <path d="M 1062.2,329.2 L 1099.9,329.2 L 1099.6,351.5 L 1062.2,385.2 Z" fill="#ffffff" />
+              <!-- 집 앞 쓰레기봉투 아이콘 -->
+              <g transform="translate(1182, 492)">
+                <path d="M35,16 L24,4 L34,0 L45,12 L56,0 L66,4 L55,16 Z" fill="#222" stroke="#fff" stroke-width="2"/>
+                <rect x="33" y="15" width="24" height="7" rx="3" fill="#555" stroke="#fff" stroke-width="1.5"/>
+                <path d="M18,24 C8,42 4,68 10,86 C16,98 74,98 80,86 C86,68 82,42 72,24 Z" fill="#18181b" stroke="#fff" stroke-width="2.5"/>
+                <path d="M22,42 Q32,32 42,42 T62,40" fill="none" stroke="#9ca3af" stroke-width="5" stroke-linecap="round"/>
+              </g>
+            </svg>
+
+            <div class="quiz-intro-title">쓰레기 재활용 퀴즈</div>
+            <button type="button" class="quiz-intro-back" onclick="goStart()">← 처음 화면</button>
+            <div class="quiz-intro-start" onclick="startQuizGame()">start to click</div>
+          </div>
+
+          <!-- 3-2. 퀴즈 플레이 화면 (단어 + 캐릭터 + 말풍선 자판 입력) -->
+          <div class="quiz-play-view" id="quizPlayView">
+            <svg class="quiz-play-svg" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid meet">
+              <!-- 상단 우측 쓰레기봉투 아이콘 -->
+              <g transform="translate(1078, 16)">
+                <path d="M35,16 L24,4 L34,0 L45,12 L56,0 L66,4 L55,16 Z" fill="#18181b"/>
+                <rect x="33" y="15" width="24" height="7" rx="3" fill="#4b5563"/>
+                <path d="M18,24 C8,42 4,68 10,86 C16,98 74,98 80,86 C86,68 82,42 72,24 Z" fill="#18181b"/>
+                <path d="M22,42 Q32,32 42,42 T62,40" fill="none" stroke="#9ca3af" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <!-- 검정 말풍선 -->
+              <path d="M 1249.9,141.4 L 1298.5,181.9 L 1298.5,376.4 L 1249.9,425.1 L 1063.5,425.1 L 974.3,506.1 L 974.3,425.1 L 941.9,425.1 L 893.3,376.4 L 893.3,181.9 L 941.9,141.4 Z" fill="#000000" />
+              <!-- 캐릭터 일러스트 -->
+              <path d="M 811.2,341.2 C 811.2,326 838,324 855,345 C 872,366 868,395 845,393 C 835,392 835,365 818,350 Z" fill="#000000" />
+              <circle cx="832" cy="412" r="13" fill="#000000" />
+              <path d="M 634.8,425 C 655,405 710,395 755,402 C 805,410 845,455 850,535 C 855,620 830,730 785,778 L 675,778 C 645,720 630,580 634.8,425 Z" fill="#000000" />
+              <path d="M 657.6,445 C 675,428 718,420 752,426 C 792,433 822,470 826,538 C 830,610 810,710 772,756 L 690,756 C 665,705 654,580 657.6,445 Z" fill="#f6cd5a" />
+              <path d="M 636,435 C 610,425 578,430 578,452 C 578,475 612,495 636,492 Z" fill="#000000" />
+              <circle cx="613" cy="514" r="13" fill="#000000" />
+              <ellipse cx="775" cy="467" rx="13" ry="16" fill="#000000" />
+              <ellipse cx="720" cy="469" rx="13" ry="15" fill="#000000" />
+            </svg>
+
+            <!-- 상단 좌측: 단어 : [품목명] -->
+            <div class="quiz-word-header" id="quizWordHeader">단어 : 바나나 껍질</div>
+
+            <!-- 상태 HUD -->
+            <div class="quiz-hud">
+              <div class="quiz-hud-badge" id="quizProgressBadge">1 / 8 문제</div>
+              <div class="quiz-hud-badge" id="quizScoreBadge">점수: 0점</div>
+              <div class="quiz-hud-badge timer" id="quizTimerBadge">⏱ 15초</div>
+            </div>
+
+            <!-- 검정 말풍선 내부: 자판으로 직접 타이핑해서 입력하는 영역 -->
+            <div class="speech-bubble-overlay">
+              <div class="speech-label">버리는 방법:</div>
+              <input
+                type="text"
+                id="quizSpeechInput"
+                class="speech-keyboard-input"
+                placeholder="자판으로 입력 후 Enter"
+                autocomplete="off"
+                onkeydown="handleQuizKeydown(event)"
+              />
+              <div class="speech-hint">
+                예: 종량제 봉투, 플라스틱, 비닐류, 종이, 전용수거함 (또는 1:가능 / 2:불가능 / 3:다름)
+              </div>
+            </div>
+
+            <!-- 정답 / 오답 피드백 패널 -->
+            <div class="quiz-feedback-panel" id="quizFeedbackPanel">
+              <div class="fb-title" id="fbTitle">정답입니다!</div>
+              <div class="fb-desc" id="fbDesc"></div>
+              <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+                <button type="button" class="retro-btn primary" style="height:32px; font-size:12px;" onclick="nextQuizQuestion()">
+                  다음 문제 (Enter) →
+                </button>
+              </div>
+            </div>
+
+            <!-- 좌측 하단 이동 버튼 -->
+            <div class="quiz-bottom-controls">
+              <button type="button" class="retro-btn" style="height:32px; font-size:12px;" onclick="openQuiz()">↺ 퀴즈 처음</button>
+              <button type="button" class="retro-btn pink" style="height:32px; font-size:12px;" onclick="openDict()">📖 사전 보기</button>
+            </div>
+
+            <!-- 최종 결과 모달 -->
+            <div class="quiz-result-modal" id="quizResultModal">
+              <div class="quiz-result-card">
+                <div style="font-size:24px; font-weight:900; color:var(--blue-title);">🎉 퀴즈 완료!</div>
+                <div id="quizFinalSummary" style="font-size:15px; font-weight:700; line-height:1.6;"></div>
+                <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                  <button type="button" class="retro-btn primary" onclick="startQuizGame()">🔄 다시 도전하기</button>
+                  <button type="button" class="retro-btn pink" onclick="openDict()">📖 사전으로 이동</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="retro-vscroll">
+        <div class="scroll-arrow">▲</div>
+        <div class="scroll-track"><div class="scroll-thumb"></div></div>
+        <div class="scroll-arrow bottom">▼</div>
+      </div>
+    </div>
+
+    <div class="retro-hscroll">
+      <div class="hscroll-arrow">◀</div>
+      <div class="hscroll-track"><div class="hscroll-thumb"></div></div>
+      <div class="hscroll-arrow right">▶</div>
+      <div class="hscroll-corner">◢</div>
+    </div>
+  </div>
+
+  <!-- 모달 1: 새 품목 추가 -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal-window">
+      <div class="title-bar">
+        <div class="title-text">New Item - 새 품목 추가</div>
+        <div class="win-controls">
+          <div class="win-btn" onclick="closeAddModal()">×</div>
+        </div>
+      </div>
+      <form class="modal-body" onsubmit="handleAddItem(event)">
         <div class="form-group">
-          <label for="inName">품목 이름 *</label>
-          <input type="text" id="inName" required placeholder="예: 일회용 커피컵" />
+          <label>품목 이름 *</label>
+          <input type="text" id="inName" required placeholder="예: 배달 떡볶이 용기" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>카테고리 *</label>
+            <select id="inCategory">
+              <option value="플라스틱">플라스틱</option>
+              <option value="비닐류">비닐류</option>
+              <option value="종이·종이팩">종이·종이팩</option>
+              <option value="유리·캔">유리·캔</option>
+              <option value="일반쓰레기">일반쓰레기</option>
+              <option value="음식물쓰레기">음식물쓰레기</option>
+              <option value="전용수거함">전용수거함</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>배출 판정 *</label>
+            <select id="inStatus">
+              <option value="ok">재활용 가능</option>
+              <option value="no">재활용 불가 (종량제)</option>
+              <option value="special">전용수거함 / 별도배출</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
-          <label for="inCategory">분류 *</label>
-          <select id="inCategory">
-            <option value="플라스틱">플라스틱</option>
-            <option value="비닐류">비닐류</option>
-            <option value="종이류">종이류</option>
-            <option value="캔/고철">캔/고철</option>
-            <option value="유리병">유리병</option>
-            <option value="일반쓰레기">일반쓰레기</option>
-            <option value="특수/기타">특수/기타</option>
-          </select>
+          <label>한 줄 요약 *</label>
+          <input type="text" id="inSummary" required placeholder="예: 물로 깨끗이 헹군 뒤 플라스틱으로 배출하세요." />
         </div>
         <div class="form-group">
-          <label for="inStatus">배출 구분 *</label>
-          <select id="inStatus">
-            <option value="재활용 가능">재활용 가능</option>
-            <option value="세척/분리 후 가능">세척/분리 후 가능</option>
-            <option value="일반쓰레기(종량제)">일반쓰레기(종량제)</option>
-          </select>
+          <label>상세 배출 방법 (줄바꿈으로 단계 구분)</label>
+          <textarea id="inSteps" rows="3" placeholder="내용물을 비우고 물로 헹굽니다.&#10;비닐 라벨을 떼어내어 따로 배출합니다."></textarea>
         </div>
         <div class="form-group">
-          <label for="inSummary">한 줄 요약 *</label>
-          <input type="text" id="inSummary" required placeholder="예: 내용물을 비우고 헹군 뒤 플라스틱으로 배출" />
+          <label>주의사항 (선택)</label>
+          <input type="text" id="inWarning" placeholder="예: 붉은 기름 얼룩이 지워지지 않으면 일반쓰레기로 버리세요." />
         </div>
         <div class="form-group">
-          <label for="inSteps">단계별 배출 방법 (줄바꿈으로 구분)</label>
-          <textarea id="inSteps" placeholder="1단계 내용&#10;2단계 내용"></textarea>
+          <label>검색 키워드 (쉼표로 구분)</label>
+          <input type="text" id="inKeywords" placeholder="예: 배달용기, 플라스틱그릇, 떡볶이" />
         </div>
-        <div class="form-group">
-          <label for="inWarning">주의사항</label>
-          <input type="text" id="inWarning" placeholder="예: 빨대와 홀더는 분리해서 배출하세요." />
-        </div>
-        <div class="form-group">
-          <label for="inKeywords">검색 키워드 (쉼표로 구분)</label>
-          <input type="text" id="inKeywords" placeholder="예: 테이크아웃컵, 플라스틱컵, 아메리카노" />
-        </div>
-        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px;">
-          <button type="button" class="btn" onclick="closeModal('addModal')">취소</button>
-          <button type="submit" class="btn btn-primary">저장하기</button>
+        <div class="modal-actions">
+          <button type="button" class="retro-btn" onclick="closeAddModal()">취소</button>
+          <button type="submit" class="retro-btn primary">목록에 추가</button>
         </div>
       </form>
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'waste_dictionary_items_v1';
+  <!-- 모달 2: JSON 원본 직접 보기 / 편집 -->
+  <div class="modal-backdrop" id="rawJsonModal">
+    <div class="modal-window wide">
+      <div class="title-bar">
+        <div class="title-text">items.json - JSON 직접 보기 및 수정</div>
+        <div class="win-controls">
+          <div class="win-btn" onclick="closeRawJsonModal()">×</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px; color:#444; line-height:1.5;">
+          현재 사전 및 퀴즈의 단어 목록이 담긴 <b>JSON 데이터</b>입니다.
+        </div>
+        <div class="form-group">
+          <textarea id="rawJsonTextarea" class="json-editor-area" spellcheck="false"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="retro-btn" onclick="copyRawJson()">📋 전체 복사</button>
+          <button type="button" class="retro-btn pink" onclick="exportJsonFile()">💾 JSON 파일로 다운로드</button>
+          <button type="button" class="retro-btn primary" onclick="applyRawJson()">✔ 수정 내용 반영하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
+  <script>
     const DEFAULT_ITEMS = [
       {
-        id: 'default-1',
-        name: '투명 페트병',
-        category: '플라스틱',
-        status: '세척/분리 후 가능',
-        summary: '라벨을 떼고 찌그러뜨린 뒤 뚜껑을 닫아 투명 페트병 전용함에 배출합니다.',
-        steps: [
-          '내용물을 깨끗이 비우고 물로 가볍게 헹굽니다.',
-          '겉면의 비닐 라벨을 떼어내어 비닐류로 따로 버립니다.',
-          '부피를 줄이기 위해 발로 밟아 찌그러뜨린 뒤 뚜껑을 닫아 배출합니다.'
+        "id": "icepack-gel",
+        "name": "젤 타입 아이스팩",
+        "category": "일반쓰레기",
+        "status": "no",
+        "summary": "내용물을 하수구에 버리지 말고 통째로 종량제 봉투에 버리세요.",
+        "steps": [
+          "포장재를 뜯지 않고 통째로 종량제 봉투에 넣어 배출합니다.",
+          "단, 100% 물로만 채워진 아이스팩은 물을 하수구에 버린 뒤 비닐류로 분리배출합니다."
         ],
-        warning: '유색 페트병이나 양념통은 일반 플라스틱으로 분리 배출해야 합니다.',
-        keywords: ['생수병', '음료수병', '페트', 'PET']
+        "warning": "고흡수성 수지(젤)는 미세플라스틱의 일종으로 하수구에 버리면 배관이 막히고 수질 오염을 유발합니다.",
+        "keywords": ["아이스팩", "보냉팩", "고흡수성수지", "젤"]
       },
       {
-        id: 'default-2',
-        name: '기름 묻은 배달 용기',
-        category: '플라스틱',
-        status: '세척/분리 후 가능',
-        summary: '물로 깨끗이 씻어 기름기를 제거하면 플라스틱으로 배출할 수 있습니다.',
-        steps: [
-          '음식물 찌꺼기를 휴지로 먼저 닦아냅니다.',
-          '주방세제와 물로 헹궈 기름기와 양념을 제거합니다.',
-          '물기를 털어낸 뒤 플라스틱 수거함에 배출합니다.'
+        "id": "delivery-box",
+        "name": "택배 상자 (골판지)",
+        "category": "종이·종이팩",
+        "status": "ok",
+        "summary": "비닐 테이프와 택배 송장을 완전히 제거한 뒤 납작하게 접어서 배출하세요.",
+        "steps": [
+          "박스에 붙은 비닐 테이프, 운송장 스티커, 철제 스테이플러 심을 모두 제거합니다.",
+          "이물질이 묻지 않은 상태로 접어서 종이류 수거함에 배출합니다."
         ],
-        warning: '붉은 양념이 깊게 배어 세척해도 지워지지 않는 용기는 일반쓰레기(종량제 봉투)로 버립니다.',
-        keywords: ['배달음식', '일회용기', '치킨박스', '떡볶이용기']
+        "warning": "비닐 코팅된 박스나 기름·음식물이 심하게 묻은 박스는 재활용이 불가하므로 종량제 봉투에 버립니다.",
+        "keywords": ["박스", "택배박스", "종이상자", "골판지"]
       },
       {
-        id: 'default-3',
-        name: '택배 종이상자',
-        category: '종이류',
-        status: '세척/분리 후 가능',
-        summary: '송장 스티커와 비닐 테이프를 모두 제거한 후 접어서 배출합니다.',
-        steps: [
-          '상자에 붙은 택배 송장 스티커와 비닐 테이프를 떼어냅니다.',
-          '이물질이 묻지 않도록 확인한 뒤 납작하게 펼쳐 접습니다.',
-          '종이류 수거함에 차곡차곡 쌓아 배출합니다.'
+        "id": "receipt-paper",
+        "name": "영수증 (감열지)",
+        "category": "일반쓰레기",
+        "status": "no",
+        "summary": "종이가 아닌 혼합 재질이므로 종량제 봉투에 버려야 합니다.",
+        "steps": [
+          "종이류 수거함에 섞어 버리지 않고 일반 쓰레기(종량제 봉투)로 배출합니다."
         ],
-        warning: '비닐 코팅된 전단지나 기름에 젖은 피자 상자 조각은 일반쓰레기로 버립니다.',
-        keywords: ['박스', '택배상자', '골판지', '종이박스']
+        "warning": "영수증, 전표, 대기표 등은 열에 반응하는 화학 코팅(감열지)이 되어 있어 종이로 재활용할 수 없습니다.",
+        "keywords": ["영수증", "감열지", "카드전표", "종이"]
       },
       {
-        id: 'default-4',
-        name: '과자 봉지 / 라면 봉지',
-        category: '비닐류',
-        status: '세척/분리 후 가능',
-        summary: '부스러기와 스프 가루를 털어낸 뒤 비닐류로 배출합니다.',
-        steps: [
-          '봉지 안의 과자 부스러기나 라면 가루를 깨끗이 비웁니다.',
-          '양념이 묻었다면 물로 헹궈 건조합니다.',
-          '비닐류 전용 수거함에 모아 배출합니다.'
+        "id": "clear-pet",
+        "name": "투명 페트병 (생수·음료)",
+        "category": "플라스틱",
+        "status": "ok",
+        "summary": "내용물을 비우고 라벨을 제거한 뒤 찌그러뜨려 뚜껑을 닫아 별도 배출하세요.",
+        "steps": [
+          "내용물을 깨끗이 비우고 물로 한 번 헹굽니다.",
+          "겉면의 비닐 라벨을 떼어내어 비닐류로 분리합니다.",
+          "페트병을 찌그러뜨린 후 뚜껑을 닫아 투명 페트병 전용 수거함에 넣습니다."
         ],
-        warning: '내용물이 남아 있거나 심하게 오염된 비닐은 일반쓰레기로 버려야 합니다.',
-        keywords: ['과자봉지', '라면봉지', '비닐포장', '에어캡', '뽁뽁이']
+        "warning": "유색 페트병이나 일회용 테이크아웃 컵은 일반 플라스틱류로 분리배출해야 합니다.",
+        "keywords": ["페트병", "생수병", "음료수병", "투명페트"]
       },
       {
-        id: 'default-5',
-        name: '영수증 (감열지)',
-        category: '일반쓰레기',
-        status: '일반쓰레기(종량제)',
-        summary: '종이가 아닌 감열지 코팅 재질이므로 일반쓰레기로 버립니다.',
-        steps: [
-          '종이류 수거함에 넣지 않고 따로 모읍니다.',
-          '일반쓰레기 종량제 봉투에 넣어 배출합니다.'
+        "id": "chicken-bone",
+        "name": "치킨 뼈 / 족발 뼈",
+        "category": "일반쓰레기",
+        "status": "no",
+        "summary": "동물의 뼈는 사료나 퇴비로 만들 수 없어 일반쓰레기로 버려야 합니다.",
+        "steps": [
+          "살코기를 최대한 제거한 뒤 물기를 빼서 종량제 봉투에 버립니다."
         ],
-        warning: '영수증, 코팅된 전단지, 종이호일은 재활용이 불가능한 일반쓰레기입니다.',
-        keywords: ['영수증', '카드영수증', '종이호일', '코팅지']
+        "warning": "닭 뼈, 돼지 뼈, 생선 가시, 조개·게 껍데기, 달걀 껍데기는 모두 음식물쓰레기가 아닌 일반쓰레기입니다.",
+        "keywords": ["치킨뼈", "닭뼈", "족발뼈", "뼈다귀", "음식물"]
       },
       {
-        id: 'default-6',
-        name: '알루미늄 음료 캔',
-        category: '캔/고철',
-        status: '세척/분리 후 가능',
-        summary: '내용물을 비우고 헹군 뒤 캔류 수거함에 배출합니다.',
-        steps: [
-          '음료를 모두 비우고 물로 가볍게 헹굽니다.',
-          '담배꽁초 등 이물질을 절대 넣지 않습니다.',
-          '가급적 압착하여 캔/고철 수거함에 배출합니다.'
+        "id": "battery-waste",
+        "name": "폐건전지 · 보조배터리",
+        "category": "전용수거함",
+        "status": "special",
+        "summary": "일반쓰레기로 버리면 화재 위험이 있으므로 반드시 전용 수거함에 넣으세요.",
+        "steps": [
+          "동주민센터, 아파트 단지 내 폐건전지 전용 수거함, 또는 우체통(일부 지역)에 배출합니다.",
+          "부풀어 오른 보조배터리는 충격이 가지 않도록 주의하여 주민센터 수거함에 넣습니다."
         ],
-        warning: '부탄가스나 스프레이 캔은 야외에서 구멍을 뚫어 가스를 완전히 비운 뒤 배출합니다.',
-        keywords: ['맥주캔', '콜라캔', '통조림캔', '고철']
+        "warning": "종량제 봉투에 섞어 버리면 수거·압축 과정에서 폭발 및 화재가 발생할 수 있습니다.",
+        "keywords": ["건전지", "배터리", "보조배터리", "수은전지"]
       },
       {
-        id: 'default-7',
-        name: '깨진 유리컵 / 도자기',
-        category: '일반쓰레기',
-        status: '일반쓰레기(종량제)',
-        summary: '유리병 수거함이 아닌 신문지에 싸서 일반쓰레기(또는 불연성 마대)로 버립니다.',
-        steps: [
-          '수거 작업자가 다치지 않도록 두꺼운 신문지나 종이로 여러 겹 감쌉니다.',
-          '소량일 경우 종량제 봉투에 넣고, 양이 많으면 주민센터의 불연성 쓰레기 마대를 이용합니다.'
+        "id": "snack-vinyl",
+        "name": "과자 봉지 · 라면 봉지",
+        "category": "비닐류",
+        "status": "ok",
+        "summary": "내용물과 부스러기를 털어내고 딱지 접기 없이 펼쳐서 비닐류로 배출하세요.",
+        "steps": [
+          "봉지 안의 과자 부스러기나 스프 가루를 털어냅니다.",
+          "이물질이 묻었다면 물로 헹군 뒤 비닐류 수거함에 배출합니다."
         ],
-        warning: '내열유리, 도자기, 거울, 전구는 유리병 재활용 공정을 망가뜨리므로 절대 유리병함에 넣지 마세요.',
-        keywords: ['유리컵', '접시', '머그컵', '거울', '도자기']
+        "warning": "딱지 모양으로 작게 접으면 선별장에서 재활용품으로 인식되지 않아 소각될 수 있습니다.",
+        "keywords": ["과자봉지", "라면봉지", "비닐", "포장지"]
       },
       {
-        id: 'default-8',
-        name: '폐건전지',
-        category: '특수/기타',
-        status: '재활용 가능',
-        summary: '일반쓰레기로 버리지 말고 폐건전지 전용 수거함에 배출합니다.',
-        steps: [
-          '다 쓴 건전지를 분리하여 따로 모아둡니다.',
-          '아파트 단지 내 전용 수거함이나 가까운 주민센터·학교 수거함에 넣습니다.'
+        "id": "milk-carton",
+        "name": "우유팩 · 멸균팩",
+        "category": "종이·종이팩",
+        "status": "ok",
+        "summary": "일반 폐지와 섞이지 않도록 물로 헹궈 펼친 뒤 종이팩 전용 수거함에 배출하세요.",
+        "steps": [
+          "내용물을 비우고 물로 깨끗이 헹굽니다.",
+          "가위로 잘라 펼친 뒤 말려서 종이팩 전용 수거함이나 주민센터에 배출합니다."
         ],
-        warning: '일반쓰레기와 섞이면 중금속 오염 및 화재 위험이 있습니다.',
-        keywords: ['배터리', '건전지', '수은전지', '알카라인']
+        "warning": "일반 종이(신문지, 박스)와 섞이면 재활용 공정이 달라 폐기될 수 있습니다.",
+        "keywords": ["우유팩", "멸균팩", "두유팩", "주스팩"]
       }
     ];
 
-    const QUIZ_DATA = [
-      {
-        q: '마트에서 받은 종이 영수증은 어디에 버려야 할까요?',
-        options: ['종이류 수거함', '일반쓰레기(종량제 봉투)', '비닐류 수거함'],
-        answer: 1,
-        explain: '영수증은 특수 약품이 코팅된 감열지이므로 재활용이 되지 않아 일반쓰레기로 버려야 합니다.'
-      },
-      {
-        q: '깨진 유리컵이나 이가 나간 도자기 접시는 어떻게 버릴까요?',
-        options: ['유리병 수거함에 넣는다', '신문지에 잘 싸서 일반쓰레기(또는 불연성 마대)로 버린다', '플라스틱 수거함에 넣는다'],
-        answer: 1,
-        explain: '유리컵과 도자기는 일반 유리병과 녹는 온도가 달라 재활용할 수 없으므로 안전하게 감싸서 일반쓰레기로 배출합니다.'
-      },
-      {
-        q: '투명 생수 페트병을 올바르게 배출하는 방법은?',
-        options: ['라벨을 붙인 채로 버린다', '라벨을 떼고 찌그러뜨린 뒤 뚜껑을 닫아 배출한다', '뚜껑을 분리해 일반쓰레기에 버린다'],
-        answer: 1,
-        explain: '라벨을 제거해 비닐로 버리고, 페트병은 압축한 뒤 뚜껑을 닫아야 이물질이 들어가지 않고 함께 재활용됩니다.'
-      },
-      {
-        q: '라면 국물이나 빨간 양념이 깊게 배어 씻어도 지워지지 않는 플라스틱 배달 용기는?',
-        options: ['플라스틱 수거함', '비닐류 수거함', '일반쓰레기(종량제 봉투)'],
-        answer: 2,
-        explain: '세척해도 색소나 기름기가 제거되지 않은 오염 플라스틱은 재활용 원료로 쓸 수 없어 일반쓰레기로 배출합니다.'
-      },
-      {
-        q: '다 쓴 건전지는 어디에 버려야 할까요?',
-        options: ['일반쓰레기 봉투', '고철/캔 수거함', '폐건전지 전용 수거함'],
-        answer: 2,
-        explain: '폐건전지는 환경오염과 화재 위험이 있어 반드시 주민센터나 아파트의 전용 수거함에 넣어야 합니다.'
-      }
-    ];
+    const CATEGORIES = ['전체', '플라스틱', '비닐류', '종이·종이팩', '유리·캔', '일반쓰레기', '음식물쓰레기', '전용수거함'];
 
-    let items = loadItems();
-    let currentCategory = '전체';
-    let quizIndex = 0;
-    let quizScore = 0;
-    let quizAnswered = false;
+    let items = [...DEFAULT_ITEMS];
+    let selectedCategory = '전체';
+    let selectedId = items[0].id;
 
-    function loadItems() {
+    async function initData() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved !== null) {
-          return JSON.parse(saved);
-        }
+        const res = await fetch('./items.json?t=' + Date.now());
+        if (!res.ok) throw new Error('no external json');
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error('invalid json');
+        items = data;
+        setStatus(`items.json 자동 연결됨 (${items.length}개)`, false);
       } catch (e) {
-        console.error('저장된 목록 불러오기 실패:', e);
+        items = [...DEFAULT_ITEMS];
+        setStatus(`기본 사전 (${items.length}개) · File에서 JSON 열기 가능`, false);
       }
-      return [...DEFAULT_ITEMS];
-    }
-
-    function saveItems() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-      } catch (e) {
-        console.error('목록 저장 실패:', e);
-      }
-    }
-
-    function showScreen(screenId) {
-      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-      document.getElementById(screenId).classList.add('active');
-      if (screenId === 'dictScreen') {
-        renderList();
-      }
-    }
-
-    function selectCategory(cat, btnEl) {
-      currentCategory = cat;
-      document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
+      selectedId = items[0]?.id || null;
       renderList();
     }
 
-    function getBadgeClass(status) {
-      if (status.includes('일반')) return 'no';
-      if (status.includes('세척') || status.includes('분리')) return 'warn';
-      return 'ok';
+    function toggleFileMenu(e) {
+      e.stopPropagation();
+      const dropdown = document.getElementById('fileDropdown');
+      const btn = document.getElementById('fileMenuBtn');
+      const isOpen = dropdown.classList.toggle('show');
+      btn.classList.toggle('open', isOpen);
+    }
+
+    function closeFileMenu() {
+      document.getElementById('fileDropdown').classList.remove('show');
+      document.getElementById('fileMenuBtn').classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('fileMenuWrap').contains(e.target)) {
+        closeFileMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
+        e.preventDefault();
+        triggerJsonOpen();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        exportJsonFile();
+      }
+    });
+
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      document.getElementById('dropOverlay').classList.add('active');
+    });
+
+    window.addEventListener('dragleave', (e) => {
+      if (e.relatedTarget === null) {
+        document.getElementById('dropOverlay').classList.remove('active');
+      }
+    });
+
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      document.getElementById('dropOverlay').classList.remove('active');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) {
+        readAndApplyJsonFile(file);
+      }
+    });
+
+    function openDict() {
+      stopQuizTimer();
+      closeFileMenu();
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('quizScreen').classList.remove('active');
+      document.getElementById('dictScreen').classList.add('active');
+      document.getElementById('windowTitle').textContent = '재활용품 사전.exe - items.json';
+      renderCategories();
+      renderList();
+    }
+
+    function openQuiz() {
+      stopQuizTimer();
+      closeFileMenu();
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('dictScreen').classList.remove('active');
+      document.getElementById('quizScreen').classList.add('active');
+      document.getElementById('quizIntroView').style.display = 'flex';
+      document.getElementById('quizPlayView').classList.remove('active');
+      document.getElementById('quizResultModal').classList.remove('show');
+      document.getElementById('windowTitle').textContent = '쓰레기 재활용 퀴즈.exe';
+    }
+
+    function goStart() {
+      stopQuizTimer();
+      closeFileMenu();
+      document.getElementById('dictScreen').classList.remove('active');
+      document.getElementById('quizScreen').classList.remove('active');
+      document.getElementById('startScreen').style.display = 'flex';
+      document.getElementById('windowTitle').textContent = 'Untitled - TextEdit';
+    }
+
+    /* ==========================================================
+       퀴즈 로직 (JSON 데이터 출처 연동 + 말풍선 자판 입력 채점)
+       ========================================================== */
+    let quizQueue = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let quizTimerInterval = null;
+    let quizTimeLeft = 15;
+
+    function stopQuizTimer() {
+      if (quizTimerInterval) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+      }
+    }
+
+    function startQuizGame() {
+      if (!items || items.length === 0) {
+        alert('출제할 단어 데이터가 없습니다. JSON 파일을 먼저 불러오거나 목록을 추가해 주세요!');
+        return;
+      }
+      quizQueue = [...items].sort(() => Math.random() - 0.5);
+      quizIndex = 0;
+      quizScore = 0;
+      document.getElementById('quizIntroView').style.display = 'none';
+      document.getElementById('quizPlayView').classList.add('active');
+      document.getElementById('quizResultModal').classList.remove('show');
+      loadQuizQuestion();
+    }
+
+    function loadQuizQuestion() {
+      stopQuizTimer();
+      if (quizIndex >= quizQueue.length) {
+        showQuizResult();
+        return;
+      }
+
+      quizAnswered = false;
+      const current = quizQueue[quizIndex];
+
+      document.getElementById('quizWordHeader').textContent = `단어 : ${current.name}`;
+      document.getElementById('quizProgressBadge').textContent = `${quizIndex + 1} / ${quizQueue.length} 문제`;
+      document.getElementById('quizScoreBadge').textContent = `점수: ${quizScore}점`;
+
+      const fbPanel = document.getElementById('quizFeedbackPanel');
+      fbPanel.classList.remove('show', 'correct', 'wrong');
+
+      const inputEl = document.getElementById('quizSpeechInput');
+      inputEl.value = '';
+      inputEl.disabled = false;
+      setTimeout(() => inputEl.focus(), 30);
+
+      quizTimeLeft = 15;
+      updateTimerDisplay();
+      quizTimerInterval = setInterval(() => {
+        quizTimeLeft--;
+        updateTimerDisplay();
+        if (quizTimeLeft <= 0) {
+          stopQuizTimer();
+          evaluateQuizAnswer('', true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const badge = document.getElementById('quizTimerBadge');
+      badge.textContent = `⏱ ${quizTimeLeft}초`;
+      if (quizTimeLeft <= 5) badge.classList.add('urgent');
+      else badge.classList.remove('urgent');
+    }
+
+    function handleQuizKeydown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!quizAnswered) {
+          evaluateQuizAnswer(e.target.value, false);
+        } else {
+          nextQuizQuestion();
+        }
+      }
+    }
+
+    function normalizeText(str) {
+      return String(str || '').toLowerCase().replace(/[\s·.,!?()[\]'"`~-]/g, '');
+    }
+
+    function evaluateQuizAnswer(rawInput, isTimeout) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      stopQuizTimer();
+
+      const inputEl = document.getElementById('quizSpeechInput');
+      inputEl.disabled = true;
+
+      const current = quizQueue[quizIndex];
+      const userNorm = normalizeText(rawInput);
+
+      const catNorm = normalizeText(current.category);
+      const summaryNorm = normalizeText(current.summary);
+
+      let isCorrect = false;
+      if (!isTimeout && userNorm.length > 0) {
+        if (userNorm.includes(catNorm) || catNorm.includes(userNorm)) {
+          isCorrect = true;
+        }
+        if (current.status === 'no' && ['종량제', '종량제봉투', '일반', '일반쓰레기', '불가능', '재활용불가', '2', '2번'].some(k => userNorm.includes(k))) {
+          isCorrect = true;
+        }
+        if (current.status === 'ok' && ['재활용', '재활용가능', '가능', '분리배출', '1', '1번'].some(k => userNorm.includes(k))) {
+          isCorrect = true;
+        }
+        if (current.status === 'special' && ['전용', '수거함', '전용수거함', '별도', '별도배출', '상황', '다르다', '3', '3번'].some(k => userNorm.includes(k))) {
+          isCorrect = true;
+        }
+        if (userNorm.length >= 2 && summaryNorm.includes(userNorm)) {
+          isCorrect = true;
+        }
+      }
+
+      const statusText = current.status === 'ok'
+        ? '재활용 가능'
+        : (current.status === 'no' ? '불가능 (일반쓰레기/종량제 봉투)' : '상황에 따라 다름 (전용수거함/별도배출)');
+
+      const fbPanel = document.getElementById('quizFeedbackPanel');
+      const fbTitle = document.getElementById('fbTitle');
+      const fbDesc = document.getElementById('fbDesc');
+
+      if (isCorrect) {
+        quizScore += 10;
+        document.getElementById('quizScoreBadge').textContent = `점수: ${quizScore}점`;
+        fbPanel.className = 'quiz-feedback-panel show correct';
+        fbTitle.textContent = `⭕ 정답입니다! (+10점)`;
+      } else {
+        fbPanel.className = 'quiz-feedback-panel show wrong';
+        fbTitle.textContent = isTimeout ? `⏰ 시간 초과!` : `❌ 오답입니다!`;
+      }
+
+      fbDesc.innerHTML = `
+        <b>정답 분류:</b> ${escapeHtml(current.category)} (${statusText})<br/>
+        <b>배출 방법:</b> ${escapeHtml(current.summary)}
+      `;
+    }
+
+    function nextQuizQuestion() {
+      quizIndex++;
+      loadQuizQuestion();
+    }
+
+    function showQuizResult() {
+      const totalScore = quizQueue.length * 10;
+      document.getElementById('quizFinalSummary').innerHTML = `
+        총 <b>${quizQueue.length}문제</b> 중 <b>${quizScore / 10}문제</b> 정답!<br/>
+        최종 점수: <span style="color:var(--blue-title); font-size:20px;">${quizScore} / ${totalScore}점</span>
+      `;
+      document.getElementById('quizResultModal').classList.add('show');
+    }
+
+    /* ==========================================================
+       사전 렌더링 및 JSON 입출력 로직
+       ========================================================== */
+    function renderCategories() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = CATEGORIES.map(cat => `
+        <button class="cat-tab ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderList();
+    }
+
+    function getStatusInfo(status) {
+      if (status === 'ok') return { text: '재활용 가능', cls: 'ok' };
+      if (status === 'no') return { text: '일반쓰레기', cls: 'no' };
+      return { text: '전용수거함', cls: 'special' };
     }
 
     function renderList() {
-      const grid = document.getElementById('itemGrid');
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
 
       const filtered = items.filter(item => {
-        const matchCat = currentCategory === '전체' || item.category === currentCategory;
+        const matchCat = selectedCategory === '전체' || item.category === selectedCategory;
         if (!matchCat) return false;
         if (!query) return true;
 
-        const inName = item.name.toLowerCase().includes(query);
-        const inSummary = item.summary.toLowerCase().includes(query);
+        const inName = (item.name || '').toLowerCase().includes(query);
+        const inSummary = (item.summary || '').toLowerCase().includes(query);
         const inKeywords = (item.keywords || []).some(k => k.toLowerCase().includes(query));
         return inName || inSummary || inKeywords;
       });
 
-      document.getElementById('itemCountText').textContent = `총 ${filtered.length}개 품목`;
+      document.getElementById('filteredCount').textContent = `${filtered.length}건`;
+      const listEl = document.getElementById('itemList');
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">조건에 맞는 품목이 없습니다.<br/>새 품목을 추가하거나 검색어를 바꿔보세요.</div>`;
+        listEl.innerHTML = `
+          <div style="padding:24px 14px; text-align:center; color:#666; font-size:13px;">
+            검색 결과가 없습니다.<br/><b>[+ 목록 추가]</b> 또는 <b>[📂 JSON 파일 적용]</b>을 이용해 보세요.
+          </div>
+        `;
+        document.getElementById('detailPane').innerHTML = `
+          <div style="color:#777; text-align:center; margin-top:60px;">선택된 품목이 없습니다.</div>
+        `;
         return;
       }
 
-      grid.innerHTML = filtered.map(item => `
-        <div class="item-card" onclick="openDetailModal('${item.id}')">
-          <div>
-            <div class="card-top">
-              <div>
-                <h3 class="item-name">${escapeHtml(item.name)}</h3>
-                <div class="item-cat">${escapeHtml(item.category)}</div>
-              </div>
-              <span class="badge ${getBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
-            </div>
-            <p class="item-summary" style="margin-top: 10px;">${escapeHtml(item.summary)}</p>
-          </div>
-          <div class="card-footer">
-            <span class="detail-hint">자세히 보기 →</span>
-            <button type="button" class="btn-delete" onclick="deleteItem(event, '${item.id}')">삭제</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // 삭제 기능: 이벤트 전파 차단 + 즉시 상태 갱신 + localStorage 저장
-    function deleteItem(event, id) {
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
+      if (!filtered.some(i => i.id === selectedId)) {
+        selectedId = filtered[0].id;
       }
-      items = items.filter(item => String(item.id) !== String(id));
-      saveItems();
-      renderList();
-      closeModal('detailModal');
+
+      listEl.innerHTML = filtered.map(item => {
+        const st = getStatusInfo(item.status);
+        return `
+          <div class="dict-item ${item.id === selectedId ? 'selected' : ''}" onclick="selectItem('${item.id}')">
+            <div class="item-top">
+              <span class="item-name">${escapeHtml(item.name)}</span>
+              <span class="badge ${st.cls}">${st.text}</span>
+            </div>
+            <div class="item-cat">${escapeHtml(item.category)}</div>
+          </div>
+        `;
+      }).join('');
+
+      renderDetail();
     }
 
-    function resetDefaultItems() {
-      items = [...DEFAULT_ITEMS];
-      saveItems();
+    function selectItem(id) {
+      selectedId = id;
       renderList();
     }
 
-    function openDetailModal(id) {
-      const item = items.find(i => String(i.id) === String(id));
+    function renderDetail() {
+      const item = items.find(i => i.id === selectedId);
+      const pane = document.getElementById('detailPane');
       if (!item) return;
 
-      document.getElementById('detailTitle').textContent = item.name;
-      document.getElementById('detailMeta').textContent = `${item.category} · ${item.status}`;
+      const st = getStatusInfo(item.status);
+      const stepsHtml = (item.steps && item.steps.length > 0)
+        ? item.steps.map((s, idx) => `<li><b>${idx + 1}.</b> ${escapeHtml(s)}</li>`).join('')
+        : `<li>${escapeHtml(item.summary)}</li>`;
 
-      const stepsEl = document.getElementById('detailSteps');
-      const stepsList = (item.steps && item.steps.length) ? item.steps : [item.summary];
-      stepsEl.innerHTML = stepsList.map(s => `<li>${escapeHtml(s)}</li>`).join('');
+      const warningHtml = item.warning
+        ? `<div class="warning-box"><b>⚠ 주의사항:</b> ${escapeHtml(item.warning)}</div>`
+        : '';
 
-      const warnSec = document.getElementById('detailWarningSection');
-      if (item.warning) {
-        warnSec.style.display = 'block';
-        document.getElementById('detailWarning').textContent = item.warning;
-      } else {
-        warnSec.style.display = 'none';
-      }
+      const keywordsHtml = (item.keywords && item.keywords.length > 0)
+        ? `<div class="keyword-tags">${item.keywords.map(k => `<span class="kw-tag">#${escapeHtml(k)}</span>`).join('')}</div>`
+        : '';
 
-      const kwEl = document.getElementById('detailKeywords');
-      kwEl.innerHTML = (item.keywords || []).map(k => `<span class="keyword-chip">#${escapeHtml(k)}</span>`).join('');
+      pane.innerHTML = `
+        <div class="detail-header">
+          <div>
+            <span class="badge ${st.cls}">${st.text}</span>
+            <span style="font-size:13px; color:#555; margin-left:6px; font-weight:700;">${escapeHtml(item.category)}</span>
+            <h2 class="detail-title">${escapeHtml(item.name)}</h2>
+          </div>
+          <button class="retro-btn" style="color:#b81d38;" onclick="deleteItem('${item.id}')">삭제</button>
+        </div>
 
-      const delBtn = document.getElementById('detailDeleteBtn');
-      delBtn.onclick = function(e) {
-        deleteItem(e, item.id);
-      };
-
-      document.getElementById('detailModal').classList.add('open');
+        <div class="summary-box">💡 ${escapeHtml(item.summary)}</div>
+        <div class="section-label">올바른 배출 방법</div>
+        <ul class="steps-list">${stepsHtml}</ul>
+        ${warningHtml}
+        ${keywordsHtml}
+      `;
     }
 
     function openAddModal() {
-      document.getElementById('addForm').reset();
+      openDict();
       document.getElementById('addModal').classList.add('open');
+      document.getElementById('inName').focus();
     }
 
-    function closeModal(modalId) {
-      document.getElementById(modalId).classList.remove('open');
+    function closeAddModal() {
+      document.getElementById('addModal').classList.remove('open');
     }
 
-    function closeModalOnBackdrop(event, modalId) {
-      if (event.target.id === modalId) {
-        closeModal(modalId);
-      }
-    }
-
-    function handleAddItem(event) {
-      event.preventDefault();
+    function handleAddItem(e) {
+      e.preventDefault();
       const name = document.getElementById('inName').value.trim();
       const category = document.getElementById('inCategory').value;
       const status = document.getElementById('inStatus').value;
@@ -1014,8 +1441,6 @@
       const stepsRaw = document.getElementById('inSteps').value.trim();
       const warning = document.getElementById('inWarning').value.trim();
       const keywordsRaw = document.getElementById('inKeywords').value.trim();
-
-      if (!name || !summary) return;
 
       const steps = stepsRaw
         ? stepsRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
@@ -1037,95 +1462,141 @@
       };
 
       items.unshift(newItem);
-      saveItems();
-      closeModal('addModal');
+      selectedCategory = '전체';
+      selectedId = newItem.id;
+      setStatus(`변경됨 (${items.length}개) · JSON 빼내기 가능`, true);
+      renderCategories();
+      renderList();
+
+      e.target.reset();
+      closeAddModal();
+    }
+
+    function deleteItem(id) {
+      if (!confirm('이 품목을 목록에서 삭제할까요?')) return;
+      items = items.filter(i => i.id !== id);
+      setStatus(`변경됨 (${items.length}개) · JSON 빼내기 가능`, true);
       renderList();
     }
 
-    // 퀴즈 로직
-    function startQuiz() {
-      quizIndex = 0;
-      quizScore = 0;
-      showScreen('quizScreen');
-      renderQuiz();
+    function triggerJsonOpen() {
+      closeFileMenu();
+      document.getElementById('jsonFileInput').click();
     }
 
-    function renderQuiz() {
-      const container = document.getElementById('quizContainer');
-      if (quizIndex >= QUIZ_DATA.length) {
-        container.innerHTML = `
-          <div style="text-align: center; padding: 16px 0;">
-            <div style="font-size: 48px; margin-bottom: 10px;">🎉</div>
-            <h2 style="margin: 0 0 8px;">퀴즈 완료!</h2>
-            <p style="font-size: 16px; color: #444; margin-bottom: 20px;">
-              총 ${QUIZ_DATA.length}문제 중 <strong>${quizScore}문제</strong>를 맞혔습니다.
-            </p>
-            <div style="display: flex; gap: 10px; justify-content: center;">
-              <button type="button" class="btn btn-primary" onclick="startQuiz()">다시 풀기</button>
-              <button type="button" class="btn" onclick="showScreen('dictScreen')">사전으로 돌아가기</button>
-            </div>
-          </div>
-        `;
-        return;
+    function handleJsonFileUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        readAndApplyJsonFile(file);
       }
-
-      quizAnswered = false;
-      const current = QUIZ_DATA[quizIndex];
-      container.innerHTML = `
-        <div class="quiz-progress">문제 ${quizIndex + 1} / ${QUIZ_DATA.length}</div>
-        <h3 class="quiz-question">${escapeHtml(current.q)}</h3>
-        <div class="quiz-options">
-          ${current.options.map((opt, idx) => `
-            <button type="button" class="quiz-opt-btn" onclick="checkAnswer(${idx}, this)">
-              ${idx + 1}. ${escapeHtml(opt)}
-            </button>
-          `).join('')}
-        </div>
-        <div id="quizFeedback" class="quiz-feedback"></div>
-        <div style="margin-top: 16px; text-align: right;">
-          <button type="button" id="nextQuizBtn" class="btn btn-primary" style="display: none;" onclick="nextQuiz()">다음 문제 →</button>
-        </div>
-      `;
+      event.target.value = '';
     }
 
-    function checkAnswer(selectedIdx, btnEl) {
-      if (quizAnswered) return;
-      quizAnswered = true;
+    function readAndApplyJsonFile(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) {
+            alert('JSON 파일 최상위는 반드시 대괄호 [ ... ] 배열 형태여야 합니다.');
+            return;
+          }
+          items = parsed.map((entry, idx) => ({
+            id: entry.id || ('item-' + Date.now() + '-' + idx),
+            name: entry.name || '이름 없는 품목',
+            category: entry.category || '일반쓰레기',
+            status: entry.status || 'no',
+            summary: entry.summary || '',
+            steps: Array.isArray(entry.steps) ? entry.steps : (entry.summary ? [entry.summary] : []),
+            warning: entry.warning || '',
+            keywords: Array.isArray(entry.keywords) ? entry.keywords : [entry.name || '']
+          }));
 
-      const current = QUIZ_DATA[quizIndex];
-      const buttons = document.querySelectorAll('.quiz-opt-btn');
+          selectedId = items[0]?.id || null;
+          selectedCategory = '전체';
+          setStatus(`${file.name} 적용됨 (${items.length}개)`, false);
+          if (document.getElementById('quizPlayView').classList.contains('active')) {
+            startQuizGame();
+          } else if (!document.getElementById('quizScreen').classList.contains('active')) {
+            openDict();
+          }
+        } catch (err) {
+          alert('JSON 파일 형식 오류가 있습니다. 쉼표(,)나 큰따옴표(")를 확인해 주세요:\n' + err.message);
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
 
-      if (selectedIdx === current.answer) {
-        quizScore++;
-        btnEl.classList.add('correct');
-      } else {
-        btnEl.classList.add('wrong');
-        buttons[current.answer].classList.add('correct');
+    function exportJsonFile() {
+      closeFileMenu();
+      const jsonString = JSON.stringify(items, null, 2);
+      const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'items.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatus(`items.json 빼내기 완료 (${items.length}개)`, false);
+    }
+
+    function openRawJsonModal() {
+      closeFileMenu();
+      openDict();
+      document.getElementById('rawJsonTextarea').value = JSON.stringify(items, null, 2);
+      document.getElementById('rawJsonModal').classList.add('open');
+    }
+
+    function closeRawJsonModal() {
+      document.getElementById('rawJsonModal').classList.remove('open');
+    }
+
+    function applyRawJson() {
+      const raw = document.getElementById('rawJsonTextarea').value;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+          alert('JSON 데이터는 [ ... ] 배열 형식이어야 합니다.');
+          return;
+        }
+        items = parsed;
+        selectedId = items[0]?.id || null;
+        selectedCategory = '전체';
+        setStatus(`JSON 수정 반영됨 (${items.length}개)`, true);
+        renderCategories();
+        renderList();
+        closeRawJsonModal();
+      } catch (err) {
+        alert('JSON 문법 오류가 있어 반영할 수 없습니다:\n' + err.message);
       }
-
-      const fb = document.getElementById('quizFeedback');
-      fb.style.display = 'block';
-      fb.innerHTML = `<strong>${selectedIdx === current.answer ? '⭕ 정답입니다!' : '❌ 아쉽네요!'}</strong><br/>${escapeHtml(current.explain)}`;
-      document.getElementById('nextQuizBtn').style.display = 'inline-block';
     }
 
-    function nextQuiz() {
-      quizIndex++;
-      renderQuiz();
+    function copyRawJson() {
+      const textarea = document.getElementById('rawJsonTextarea');
+      textarea.select();
+      navigator.clipboard.writeText(textarea.value);
+      alert('JSON 텍스트가 클립보드에 복사되었습니다!');
+    }
+
+    function setStatus(text, isWarn) {
+      const dot = document.getElementById('statusDot');
+      const label = document.getElementById('statusText');
+      if (isWarn) dot.classList.add('warn');  
+      else dot.classList.remove('warn');
+      label.textContent = text;
     }
 
     function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/"/g, '&quot;');
     }
 
-    // 초기 렌더링
-    renderList();
+    initData();
   </script>
 </body>
 </html>
